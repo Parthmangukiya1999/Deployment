@@ -1,6 +1,6 @@
 # EV Charging Session Quality and Billing Monitor
 
-\[!\[Coverage Status](https://coveralls.io/repos/github/Parthmangukiya1999/Deployment/badge.svg?branch=main)](https://coveralls.io/github/Parthmangukiya1999/Deployment?branch=main)
+[![Coverage Status](https://coveralls.io/repos/github/Parthmangukiya1999/Deployment/badge.svg?branch=main)](https://coveralls.io/github/Parthmangukiya1999/Deployment?branch=main)
 
 ## 1\. Project Overview
 
