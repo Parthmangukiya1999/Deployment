@@ -6,8 +6,10 @@ let numberUtils;
 let stringUtils;
 let dateUtils;
 let mathUtils;
+let statisticsUtils;
+let collectionUtils;
 
-describe("EV Charging Session - Validation Utilities", function () {
+describe("EV Charging Session - Utility Tests", function () {
   before(async function () {
     emailUtils = await import(
       "../../library/src/validation/emailValidationUtils.js"
@@ -20,10 +22,16 @@ describe("EV Charging Session - Validation Utilities", function () {
     );
     dateUtils = await import(
       "../../library/src/dates/compareDateUtils.js"
-   );
+    );
     mathUtils = await import(
       "../../library/src/math/basicMathUtils.js"
-);
+    );
+    statisticsUtils = await import(
+      "../../library/src/math/statisticsUtils.js"
+    );
+    collectionUtils = await import(
+      "../../library/src/collections/groupCollectionUtils.js"
+    );
   });
 
   describe("Number validation", function () {
@@ -43,7 +51,7 @@ describe("EV Charging Session - Validation Utilities", function () {
       expect(numberUtils.isInteger(12.5)).to.equal(false);
     });
 
-    it("should accept a value at the inclusive range boundaries", function () {
+    it("should accept values at inclusive range boundaries", function () {
       expect(numberUtils.inRange(0, 0, 100)).to.equal(true);
       expect(numberUtils.inRange(100, 0, 100)).to.equal(true);
     });
@@ -84,34 +92,147 @@ describe("EV Charging Session - Validation Utilities", function () {
       expect(emailUtils.isEmail("user@example")).to.equal(false);
     });
   });
-});
-describe("Date comparison", function () {
-  it("should identify when a session starts before it ends", function () {
-    const start = new Date("2026-12-10T10:00:00");
-    const end = new Date("2026-12-10T11:00:00");
 
-    expect(dateUtils.isBefore(start, end)).to.equal(true);
+  describe("Date comparison", function () {
+    it("should identify when a session starts before it ends", function () {
+      const start = new Date("2026-12-10T10:00:00Z");
+      const end = new Date("2026-12-10T11:00:00Z");
+
+      expect(dateUtils.isBefore(start, end)).to.equal(true);
+    });
+
+    it("should return false when the first date is later", function () {
+      const start = new Date("2026-12-10T11:00:00Z");
+      const end = new Date("2026-12-10T10:00:00Z");
+
+      expect(dateUtils.isBefore(start, end)).to.equal(false);
+    });
   });
 
-  it("should return false when the first date is later", function () {
-    const start = new Date("2026-12-10T11:00:00");
-    const end = new Date("2026-12-10T10:00:00");
+  describe("Energy and billing calculations", function () {
+    it("should calculate energy consumed from meter readings", function () {
+      const startMeter = 1250;
+      const endMeter = 1285;
 
-    expect(dateUtils.isBefore(start, end)).to.equal(false);
+      expect(mathUtils.subtract(endMeter, startMeter)).to.equal(35);
+    });
+
+    it("should return zero when meter readings are equal", function () {
+      expect(mathUtils.subtract(1250, 1250)).to.equal(0);
+    });
+
+    it("should calculate charging cost using energy and tariff", function () {
+      expect(mathUtils.multiply(35, 0.25)).to.equal(8.75);
+    });
+
+    it("should return zero cost when energy consumption is zero", function () {
+      expect(mathUtils.multiply(0, 0.25)).to.equal(0);
+    });
   });
-});
 
-describe("Energy calculation", function () {
-  it("should calculate energy consumed from meter readings", function () {
-    const startMeter = 1250;
-    const endMeter = 1285;
+  describe("Energy aggregation", function () {
+    it("should calculate the total energy across sessions", function () {
+      expect(statisticsUtils.sum([35, 20, 45])).to.equal(100);
+    });
 
-    const energyConsumed = mathUtils.subtract(endMeter, startMeter);
-
-    expect(energyConsumed).to.equal(35);
+    it("should calculate a total containing negative adjustments", function () {
+      expect(statisticsUtils.sum([50, -10, 5])).to.equal(45);
+    });
   });
 
-  it("should return zero when meter readings are equal", function () {
-    expect(mathUtils.subtract(1250, 1250)).to.equal(0);
+  describe("Charging station grouping", function () {
+    const sessions = [
+      { stationId: "ST01", energy: 35 },
+      { stationId: "ST02", energy: 20 },
+      { stationId: "ST01", energy: 45 }
+    ];
+
+    it("should group charging sessions by station ID", function () {
+      const result = collectionUtils.groupBy(sessions, "stationId");
+
+      expect(result.ST01).to.have.lengthOf(2);
+      expect(result.ST02).to.have.lengthOf(1);
+      expect(result.ST01[0].energy).to.equal(35);
+    });
+
+    it("should return an empty object for an empty session list", function () {
+      expect(collectionUtils.groupBy([], "stationId")).to.deep.equal({});
+    });
+  });
+
+  describe("Valid and invalid session separation", function () {
+    const sessions = [
+      { id: 1, energy: 35 },
+      { id: 2, energy: -5 },
+      { id: 3, energy: 20 }
+    ];
+
+    it("should separate sessions using a validation condition", function () {
+      const [valid, invalid] = collectionUtils.partition(
+        sessions,
+        session => session.energy >= 0
+      );
+
+      expect(valid.map(session => session.id)).to.deep.equal([1, 3]);
+      expect(invalid.map(session => session.id)).to.deep.equal([2]);
+    });
+
+    it("should return two empty groups for an empty session list", function () {
+      expect(
+        collectionUtils.partition([], session => session.energy >= 0)
+      ).to.deep.equal([[], []]);
+    });
+  });
+
+  describe("Session record transformation", function () {
+    it("should transform session records into report values", function () {
+      const sessions = [
+        { id: 1, energy: 35 },
+        { id: 2, energy: 20 }
+      ];
+
+      const result = collectionUtils.map(
+        sessions,
+        session => ({
+          sessionId: session.id,
+          energyKWh: session.energy
+        })
+      );
+
+      expect(result).to.deep.equal([
+        { sessionId: 1, energyKWh: 35 },
+        { sessionId: 2, energyKWh: 20 }
+      ]);
+    });
+
+    it("should return an empty array when transforming an empty list", function () {
+      expect(collectionUtils.map([], session => session)).to.deep.equal([]);
+    });
+  });
+
+  describe("Session record filtering", function () {
+    const sessions = [
+      { id: 1, energy: 35 },
+      { id: 2, energy: -5 },
+      { id: 3, energy: 20 }
+    ];
+
+    it("should filter sessions with positive energy consumption", function () {
+      const result = collectionUtils.filter(
+        sessions,
+        session => session.energy > 0
+      );
+
+      expect(result.map(session => session.id)).to.deep.equal([1, 3]);
+    });
+
+    it("should return an empty array when no sessions match", function () {
+      const result = collectionUtils.filter(
+        sessions,
+        session => session.energy > 100
+      );
+
+      expect(result).to.deep.equal([]);
+    });
   });
 });
