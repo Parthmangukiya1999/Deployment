@@ -29,4 +29,15 @@ describe("Date Utility Regression Tests", function () {
       ).to.equal(1);
     });
   });
+  describe("contains() Array Search Regression Test", function () {
+  it("should return true when the matching value is at index 0", async function () {
+    const searchArray = await import(
+      "../../library/src/arrays/searchArrayUtils.js"
+    );
+
+    expect(
+      searchArray.contains(["Station-A", "Station-B"], "Station-A")
+    ).to.equal(true);
+  });
+});
 });

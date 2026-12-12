@@ -4,8 +4,8 @@
   "description": "Unit testing of a JavaScript utility library for an EV charging monitoring scenario",
   "main": "index.js",
   "scripts": {
-    "test": "mocha \"test/validation/**/*.test.js\"",
-    "coverage": "c8 --all --include=\"library/src/**/*.js\" --reporter=text --reporter=lcov mocha \"test/validation/**/*.test.js\"",
+    "test": "mocha \"test/validation/**/*.test.js\" \"test/arrays/**/*.test.js\"",
+    "coverage": "c8 --all --include=\"library/src/**/*.js\" --reporter=text --reporter=lcov mocha \"test/validation/**/*.test.js\" \"test/arrays/**/*.test.js\"",
     "test:regression": "mocha \"test/regression/**/*.test.js\""
   },
   "keywords": [
