@@ -134,7 +134,7 @@ The latest local verification produced the following results:
 
 The Coveralls result is from the latest uploaded build:
 
-[Coveralls build 83657368](https://coveralls.io/builds/83657368)
+[Coveralls build 49147437076](https://coveralls.io/builds/49147437076)
 
 The overall local coverage report includes all 47 JavaScript source files. Many files are outside the selected testing scope and therefore have no direct test coverage. The overall percentage should be interpreted in the context of the application requirements and the MoSCoW prioritisation.
 
