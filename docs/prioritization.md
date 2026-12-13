@@ -121,4 +121,4 @@ The collection functions organise charging session records, separate valid and i
 
 The remaining functions and source files are excluded from direct testing because the assignment requires a focused test scope of ten critical functions.
 
-All 47 source files have been assigned a MoSCoW priority. The ten selected critical functions form the main focus of the unit-testing strategy. Additional tests have also been included for selected validation functions to strengthen input-validation coverage.
+All 47 source files have been assigned a MoSCoW priority. The ten selected critical functions form the main focus of the unit-testing strategy. Additional tests have also been included for selected validation, array and collection utilities to strengthen input coverage and test supporting functionality.
